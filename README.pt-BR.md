@@ -33,6 +33,14 @@ Editores vetoriais genéricos são pesados para criar coleções consistentes de
 
 ---
 
+## Pack Vitrine: Global Fauna Pack (30 Ícones · 6 Estilos)
+
+Gerado **100% pelo próprio `icocraft-mcp.exe`** (Rust) — 10 animais domésticos, 10 exóticos brasileiros e 10 internacionais em **6 estilos profissionais distintos** (*Gravura/ArtCraft, Outline 24×24, Duotone, Apple Liquid Glass, Flat Geométrico e Pixel Art 16×16*), exportados em **SVG + React TSX** em [`packs/global-fauna/`](./packs/global-fauna/).
+
+<img src="./assets/global-fauna-pack-30.png" alt="IcoCraft 2D — Global Fauna Pack (30 Ícones em 6 Estilos)" width="900" />
+
+---
+
 ## Download Direto (Windows x64)
 
 Baixe os executáveis prontos em [**GitHub Releases**](https://github.com/craftlab-ai/icocraft-/releases/latest):

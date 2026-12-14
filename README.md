@@ -34,6 +34,14 @@ General-purpose vector suites are heavy and slow for crafting consistent 16px–
 
 ---
 
+## Showcase Pack: Global Fauna Pack (30 Icons · 6 Styles)
+
+Generated **100% by `icocraft-mcp.exe`** (Rust) — 10 domestic, 10 Brazilian exotic, and 10 international animals across **6 distinct 2D styles** (*Engraved/ArtCraft, Outline 24×24, Duotone, Apple Liquid Glass, Flat Geometric, and 16×16 Pixel Art*), exported as both **SVG** and **React TSX** in [`packs/global-fauna/`](./packs/global-fauna/).
+
+<img src="./assets/global-fauna-pack-30.png" alt="IcoCraft 2D — Global Fauna Pack (30 Icons across 6 Styles)" width="900" />
+
+---
+
 ## Direct Download (Windows x64)
 
 Download the pre-built native executables from [**GitHub Releases**](https://github.com/craftlab-ai/icocraft-/releases/latest):
