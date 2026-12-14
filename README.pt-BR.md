@@ -20,6 +20,19 @@
 
 ---
 
+## 🎬 Vídeo Promocional Oficial (Smoked Champagne Liquid Glass)
+
+<div align="center">
+
+[![Assistir Vídeo Promocional IcoCraft 2D (16:9 — 1080p)](./assets/promo-video-preview.jpg)](https://github.com/craftlab-ai/icocraft-/releases/download/v0.2.0/icocraft-promo-en.mp4)
+
+**▶ [Assistir / Baixar 16:9 Horizontal (1920×1080 MP4)](https://github.com/craftlab-ai/icocraft-/releases/download/v0.2.0/icocraft-promo-en.mp4)** · **📱 [Assistir / Baixar 9:16 Vertical — Reels / Shorts (1080×1920 MP4)](https://github.com/craftlab-ai/icocraft-/releases/download/v0.2.0/icocraft-promo-en-vertical.mp4)**  
+*Quer trocar a narração em inglês para Português (BR)? Siga o passo a passo em [`docs/PROMO_VIDEO_GUIDE.md`](./docs/PROMO_VIDEO_GUIDE.md).*
+
+</div>
+
+---
+
 ## Por que o IcoCraft 2D?
 
 Editores vetoriais genéricos são pesados para criar coleções consistentes de ícones em 16px–64px e não foram pensados para agentes de IA operarem sem barreiras. O **IcoCraft 2D** foca **100% em ícones 2D**, do zero ao código pronto para produção:

@@ -21,6 +21,19 @@
 
 ---
 
+## 🎬 Official Promo Video (Smoked Champagne Liquid Glass)
+
+<div align="center">
+
+[![Watch IcoCraft 2D Promo Video (16:9 — 1080p)](./assets/promo-video-preview.jpg)](https://github.com/craftlab-ai/icocraft-/releases/download/v0.2.0/icocraft-promo-en.mp4)
+
+**▶ [Watch / Download 16:9 Landscape (1920×1080 MP4)](https://github.com/craftlab-ai/icocraft-/releases/download/v0.2.0/icocraft-promo-en.mp4)** · **📱 [Watch / Download 9:16 Vertical — Reels / Shorts (1080×1920 MP4)](https://github.com/craftlab-ai/icocraft-/releases/download/v0.2.0/icocraft-promo-en-vertical.mp4)**  
+*Want to swap the English voiceover for Portuguese (BR)? Follow [`docs/PROMO_VIDEO_GUIDE.md`](./docs/PROMO_VIDEO_GUIDE.md).*
+
+</div>
+
+---
+
 ## Why IcoCraft 2D?
 
 General-purpose vector suites are heavy and slow for crafting consistent 16px–64px icon sets, and they weren't designed for AI agents to operate cleanly. **IcoCraft 2D** focuses **exclusively on 2D icons** from blank artboard to production code:
