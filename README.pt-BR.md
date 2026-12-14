@@ -24,7 +24,7 @@
 
 <div align="center">
 
-[![Assistir Vídeo Promocional IcoCraft 2D (16:9 — 1080p)](./assets/promo-video-preview.jpg)](https://github.com/craftlab-ai/icocraft-/releases/download/v0.2.0/icocraft-promo-en.mp4)
+[![Assistir Vídeo Promocional IcoCraft 2D (16:9 — 1080p)](./assets/promo-preview.gif)](https://github.com/craftlab-ai/icocraft-/releases/download/v0.2.0/icocraft-promo-en.mp4)
 
 **▶ [Assistir / Baixar 16:9 Horizontal (1920×1080 MP4)](https://github.com/craftlab-ai/icocraft-/releases/download/v0.2.0/icocraft-promo-en.mp4)** · **📱 [Assistir / Baixar 9:16 Vertical — Reels / Shorts (1080×1920 MP4)](https://github.com/craftlab-ai/icocraft-/releases/download/v0.2.0/icocraft-promo-en-vertical.mp4)**  
 *Quer trocar a narração em inglês para Português (BR)? Siga o passo a passo em [`docs/PROMO_VIDEO_GUIDE.md`](./docs/PROMO_VIDEO_GUIDE.md).*
