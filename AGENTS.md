@@ -1,41 +1,41 @@
-# Regras de Engenharia e Resolução de Bugs — IcoCraft 2D (IA & Humanos)
+# Engineering & Bug-Fixing Rules — IcoCraft 2D (AI Agents & Humans)
 
-Este documento define as diretrizes obrigatórias para **agentes de IA** e **desenvolvedores humanos** que atuam neste repositório.
-
----
-
-## 1. Regra de Ouro: Pedaços Pequenos e Commits Atômicos
-- **Nunca faça commits grandes ou misturados.** Cada bug ou problema deve ser quebrado em passos pequenos, independentes e verificáveis.
-- **1 Problema = 1 Causa Raiz = 1 Commit:** Nunca misture correção de bug com refatoração, limpeza estética ou novas funcionalidades no mesmo commit.
-- **Diff cirúrgico:** Altere apenas as linhas e arquivos estritamente necessários. Se uma correção exigir tocar em mais de um crate (`icocraft-core`, `icocraft-mcp`, `icocraft-ui`), divida em commits sequenciais e funcionais (ex.: primeiro a correção no `core` + teste, depois o ajuste na `ui`).
-- **Rollback seguro:** Todo commit deve deixar o projeto compilando e com todos os testes passando, permitindo `git revert` sem efeito cascata.
+This document defines mandatory engineering rules for both **AI coding agents** and **human contributors** working on this repository.
 
 ---
 
-## 2. Protocolo Obrigatório para Resolver Bugs
-1. **Isolar e Reproduzir:** Entenda exatamente onde o erro acontece antes de editar código. Sempre que possível, adicione um teste mínimo em `cargo test` que falhe reproduzindo o bug.
-2. **Corrigir na Menor Superfície Possível:** Aplique a menor alteração limpa que resolve a causa raiz sem alterar comportamentos paralelos.
-3. **Validar Localmente:** Execute antes de commitar:
-   ```powershell
+## 1. Golden Rule: Small Incremental Steps & Atomic Commits
+- **Never make large or mixed commits.** Break every bug or task into small, independent, verifiable steps.
+- **1 Issue = 1 Root Cause = 1 Atomic Commit:** Never mix a bug fix with refactoring, visual restyling, or new features in the same commit.
+- **Surgical diffs:** Touch only the exact lines and files required. If a fix spans multiple crates (`icocraft-core`, `icocraft-mcp`, `icocraft-ui`), split it into sequential, green commits (e.g., core fix + unit test first, UI adjustment second).
+- **Safe rollback:** Every commit must compile cleanly and pass all tests so `git revert` works safely without side effects.
+
+---
+
+## 2. Mandatory Bug-Fixing Protocol
+1. **Isolate & Reproduce:** Identify the exact root cause before editing code. Whenever possible, write a minimal unit test (`cargo test`) that reproduces the bug first.
+2. **Fix on the Smallest Surface:** Apply the smallest clean change that fixes the root cause without altering unrelated behavior.
+3. **Verify Locally Before Committing:**
+   ```bash
    cargo test --workspace
    cargo check --workspace
    ```
-4. **Commit Curto e Descritivo (Conventional Commits):**
-   - `fix(core): corrigir snap 0.5px em coordenadas negativas`
-   - `fix(mcp): validar campo shape antes de criar camada`
-   - `fix(ui): impedir sobrescrita de seleção ao alternar modo`
+4. **Use Short Conventional Commits:**
+   - `fix(core): snap negative coordinates cleanly to 0.5px grid`
+   - `fix(mcp): validate shape payload before adding layer`
+   - `fix(ui): preserve active layer selection when switching mode`
 
 ---
 
-## 3. Proteção Arquitetural (Isolamento de Camadas)
-- `crates/icocraft-core`: **Proibido** importar qualquer crate de UI (`egui`, `eframe`, `winit`).
-- `crates/icocraft-mcp`: Depende apenas de `icocraft-core` e serialização JSON.
-- `crates/icocraft-ui`: Camada de apresentação; lógica de geometria, histórico (`CommandEngine`), linter e exportação deve permanecer no `icocraft-core`.
-- **Dual-Mode intacto:** Toda alteração no modelo de documento deve continuar funcionando tanto no **Modo Manual** quanto via ferramentas **MCP**.
+## 3. Architectural Layer Isolation (VectorCraft-Inspired)
+- `crates/icocraft-core`: **Must NEVER** depend on any UI crate (`egui`, `eframe`, `winit`).
+- `crates/icocraft-mcp`: Depends only on `icocraft-core` and JSON serialization.
+- `crates/icocraft-ui`: Presentation layer only; geometry, history (`CommandEngine`), linter, and export logic belong in `icocraft-core`.
+- **Dual-Mode & i18n Integrity:** Every document mutation must work in both **Manual Mode** and **AI Agent / MCP Mode**, and all UI strings must support **English (default)** and **Portuguese (BR)** via `crates/icocraft-ui/src/i18n.rs`.
 
 ---
 
-## 4. Regras Extras para Agentes de IA
-- Não reescreva arquivos inteiros quando uma edição pontual resolve o problema.
-- Se descobrir um segundo bug durante uma correção, **não corrija no mesmo commit**: registre e resolva em um commit separado logo em seguida.
-- Nunca altere configurações de build, dependências no `Cargo.toml` ou tema padrão (**Modelo A — Obsidian Liquid Glass · Mel**) sem solicitação explícita.
+## 4. Extra Rules for AI Agents
+- Do not rewrite whole files when a surgical edit solves the issue.
+- If you discover a second bug while fixing one, **do not bundle it into the same commit** — fix it in a separate follow-up commit.
+- Never change build settings, `Cargo.toml` dependencies, or the default visual theme (**Obsidian Liquid Glass · Honey Tint**) unless explicitly requested.

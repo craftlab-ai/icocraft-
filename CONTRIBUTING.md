@@ -1,22 +1,22 @@
-# Contribuindo com o IcoCraft 2D
+# Contributing to IcoCraft 2D
 
-Obrigado por contribuir! Para manter o **IcoCraft 2D** estável, leve e previsível, tanto contribuidores humanos quanto agentes de IA seguem as regras abaixo (veja também [AGENTS.md](./AGENTS.md)).
+Thank you for contributing! To keep **IcoCraft 2D** fast, stable, and predictable, both human contributors and AI agents follow these rules (see also [AGENTS.md](./AGENTS.md)).
 
-## Filosofia de Mudanças Pequenas
-- **Divida problemas grandes em pedaços pequenos:** prefira 3 commits pequenos e claros a 1 commit gigante difícil de revisar.
-- **Um foco por Pull Request / Commit:** não misture `fix`, `refactor` e `feat` na mesma entrega.
-- **Mantenha a `main` sempre verde:** cada commit deve compilar e passar nos testes isoladamente.
+## Small Changes Philosophy
+- **Break problems into small pieces:** Prefer 3 small, focused commits over 1 large commit.
+- **One concern per commit/PR:** Do not mix `fix`, `refactor`, and `feat` together.
+- **Keep `main` always green:** Every commit must build and pass all tests independently.
 
-## Fluxo Recomendado para Bugs
-1. Reproduza o bug (preferencialmente com um teste unitário em `crates/icocraft-core` ou `crates/icocraft-mcp`).
-2. Faça a correção mínima focada na causa raiz.
-3. Rode a validação completa:
-   ```powershell
+## Bug-Fix Workflow
+1. Reproduce the bug (ideally with a unit test in `crates/icocraft-core` or `crates/icocraft-mcp`).
+2. Apply the minimal root-cause fix.
+3. Run workspace verification:
+   ```bash
    cargo test --workspace
    cargo check --workspace
    ```
-4. Faça um commit objetivo usando prefixos (`fix(core): ...`, `fix(ui): ...`, `fix(mcp): ...`, `docs: ...`).
+4. Commit using Conventional Commits (`fix(core): ...`, `fix(ui): ...`, `fix(mcp): ...`, `docs: ...`).
 
-## Regras de Arquitetura
-- Mantenha `icocraft-core` 100% livre de dependências de interface gráfica.
-- Garanta que qualquer comando novo passe pelo `CommandEngine` para preservar Undo/Redo compartilhado entre **Modo Manual** e **Modo Agente IA / MCP**.
+## Language & i18n Policy
+- **English is the default language** for code, commits, documentation, and UI.
+- All user-facing UI strings must also include **Portuguese (BR)** translations in `crates/icocraft-ui/src/i18n.rs`.
