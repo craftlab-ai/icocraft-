@@ -1,8 +1,10 @@
 mod canvas;
+mod i18n;
 mod theme;
 
 use canvas::{draw_interactive_artboard, render_icon_in_rect, ActiveTool};
-use eframe::egui::{self, Align2, Color32, CornerRadius, Pos2, Rect, RichText, Stroke, Vec2};
+use eframe::egui::{self, Align2, Color32, CornerRadius, Pos2, RichText, Stroke, Vec2};
+use i18n::Language;
 use icocraft_core::catalog::search_catalog;
 use icocraft_core::commands::Command;
 use icocraft_core::doc::{IconDocument, StrokeCap};
@@ -21,6 +23,7 @@ enum AppMode {
 }
 
 struct IcoCraftApp {
+    lang: Language,
     mode: AppMode,
     surface: GlassSurface,
     tint: AccentTint,
@@ -45,8 +48,9 @@ impl Default for IcoCraftApp {
         runtime.call_tool("run_linter", &json!({}));
 
         Self {
+            lang: Language::En,
             mode: AppMode::Manual,
-            // Default approved design: Modelo A — Obsidian Liquid Glass · Tonalidade Mel
+            // Default approved design: Model A — Obsidian Liquid Glass · Honey Tint
             surface: GlassSurface::Obsidian,
             tint: AccentTint::Mel,
             tool: ActiveTool::Select,
@@ -84,7 +88,7 @@ impl IcoCraftApp {
         if let Ok(png) = to_png_bytes(doc, 256) {
             let _ = fs::write(format!("{base}_256.png"), png);
         }
-        self.toast = Some(format!("Exportado em exports/{}.{{svg,tsx,png}}", doc.name));
+        self.toast = Some(self.lang.exported_toast(&doc.name));
     }
 }
 
@@ -198,12 +202,12 @@ impl eframe::App for IcoCraftApp {
                     ui.horizontal(|ui| {
                         let manual_active = self.mode == AppMode::Manual;
                         let manual_btn = egui::Button::new(
-                            RichText::new("Manual")
+                            RichText::new(self.lang.manual())
                                 .size(12.5)
                                 .color(if manual_active { pal.tint } else { pal.ink_muted }),
                         )
                         .fill(if manual_active { pal.tint_soft } else { Color32::TRANSPARENT })
-                        .stroke(if manual_active { Stroke::new(1.0, pal.tint_rim) } else { Stroke::NONE })
+                        .stroke(if manual_active { Stroke::new(1.0_f32, pal.tint_rim) } else { Stroke::NONE })
                         .corner_radius(CornerRadius::same(16));
                         if ui.add(manual_btn).clicked() {
                             self.mode = AppMode::Manual;
@@ -211,12 +215,12 @@ impl eframe::App for IcoCraftApp {
 
                         let agent_active = self.mode == AppMode::AgentMcp;
                         let agent_btn = egui::Button::new(
-                            RichText::new("✦ Agente IA")
+                            RichText::new(self.lang.ai_agent())
                                 .size(12.5)
                                 .color(if agent_active { pal.tint } else { pal.ink_muted }),
                         )
                         .fill(if agent_active { pal.tint_soft } else { Color32::TRANSPARENT })
-                        .stroke(if agent_active { Stroke::new(1.0, pal.tint_rim) } else { Stroke::NONE })
+                        .stroke(if agent_active { Stroke::new(1.0_f32, pal.tint_rim) } else { Stroke::NONE })
                         .corner_radius(CornerRadius::same(16));
                         if ui.add(agent_btn).clicked() {
                             self.mode = AppMode::AgentMcp;
@@ -230,20 +234,34 @@ impl eframe::App for IcoCraftApp {
             .show(ctx, |ui| {
                 pal.glass_frame(20, 6).show(ui, |ui| {
                     ui.horizontal(|ui| {
-                        for (t, col, label) in [
-                            (AccentTint::Mel, Color32::from_rgb(245, 166, 35), "Mel"),
-                            (AccentTint::Amarelo, Color32::from_rgb(250, 204, 21), "Amarelo"),
-                            (AccentTint::Verde, Color32::from_rgb(16, 185, 129), "Verde"),
-                            (AccentTint::Cristal, Color32::from_rgb(226, 232, 240), "Cristal"),
-                        ] {
+                        for (idx, (t, col)) in [
+                            (AccentTint::Mel, Color32::from_rgb(245, 166, 35)),
+                            (AccentTint::Amarelo, Color32::from_rgb(250, 204, 21)),
+                            (AccentTint::Verde, Color32::from_rgb(16, 185, 129)),
+                            (AccentTint::Cristal, Color32::from_rgb(226, 232, 240)),
+                        ]
+                        .into_iter()
+                        .enumerate()
+                        {
                             let (r, resp) = ui.allocate_exact_size(Vec2::splat(16.0), egui::Sense::click());
                             ui.painter().circle_filled(r.center(), 6.0, col);
                             if self.tint == t {
-                                ui.painter().circle_stroke(r.center(), 8.0, Stroke::new(1.2, pal.ink));
+                                ui.painter().circle_stroke(r.center(), 8.0, Stroke::new(1.2_f32, pal.ink));
                             }
-                            if resp.on_hover_text(label).clicked() {
+                            if resp.on_hover_text(self.lang.tint_name(idx)).clicked() {
                                 self.tint = t;
                             }
+                        }
+
+                        if ui
+                            .add(
+                                egui::Button::new(RichText::new(self.lang.code()).size(11.0).strong().color(pal.ink_muted))
+                                    .frame(false),
+                            )
+                            .on_hover_text("Switch Language: English / Português (BR)")
+                            .clicked()
+                        {
+                            self.lang = self.lang.toggle();
                         }
 
                         let surface_label = match self.surface {
@@ -252,7 +270,7 @@ impl eframe::App for IcoCraftApp {
                         };
                         if ui
                             .add(egui::Button::new(RichText::new(surface_label).color(pal.ink_muted)).frame(false))
-                            .on_hover_text("Alternar Vidro Escuro / Claro")
+                            .on_hover_text(self.lang.toggle_glass_tip())
                             .clicked()
                         {
                             self.surface = match self.surface {
@@ -262,7 +280,7 @@ impl eframe::App for IcoCraftApp {
                         }
 
                         let exp = egui::Button::new(
-                            RichText::new("Exportar").size(12.0).strong().color(pal.canvas_bg),
+                            RichText::new(self.lang.export()).size(12.0).strong().color(pal.canvas_bg),
                         )
                         .fill(pal.ink)
                         .corner_radius(CornerRadius::same(14));
@@ -296,13 +314,13 @@ impl eframe::App for IcoCraftApp {
                         ui.add_space(4.0);
                         if report.passed {
                             ui.label(
-                                RichText::new(format!("✓ Pixel-Perfect · {} aviso(s)", report.issues.len()))
+                                RichText::new(self.lang.pixel_perfect(report.issues.len()))
                                     .size(11.5)
                                     .color(Color32::from_rgb(52, 211, 153)),
                             );
                         } else {
                             ui.label(
-                                RichText::new(format!("⚠ Linter: {} item(ns)", report.issues.len()))
+                                RichText::new(self.lang.linter_issues(report.issues.len()))
                                     .size(11.5)
                                     .color(pal.tint),
                             );
@@ -325,12 +343,15 @@ impl IcoCraftApp {
             .show(ctx, |ui| {
                 pal.glass_frame(24, 8).show(ui, |ui| {
                     ui.vertical_centered(|ui| {
-                        for (tool, sym, tip) in [
-                            (ActiveTool::Select, "➤", "Selecionar (V)"),
-                            (ActiveTool::Rect, "▢", "Retângulo (R)"),
-                            (ActiveTool::Circle, "○", "Círculo (O)"),
-                            (ActiveTool::Line, "╱", "Linha (L)"),
-                        ] {
+                        for (idx, (tool, sym)) in [
+                            (ActiveTool::Select, "➤"),
+                            (ActiveTool::Rect, "▢"),
+                            (ActiveTool::Circle, "○"),
+                            (ActiveTool::Line, "╱"),
+                        ]
+                        .into_iter()
+                        .enumerate()
+                        {
                             let active = self.tool == tool;
                             let btn = egui::Button::new(
                                 RichText::new(sym)
@@ -339,9 +360,9 @@ impl IcoCraftApp {
                             )
                             .min_size(Vec2::splat(34.0))
                             .fill(if active { pal.tint_soft } else { Color32::TRANSPARENT })
-                            .stroke(if active { Stroke::new(1.0, pal.tint_rim) } else { Stroke::NONE })
+                            .stroke(if active { Stroke::new(1.0_f32, pal.tint_rim) } else { Stroke::NONE })
                             .corner_radius(CornerRadius::same(17));
-                            if ui.add(btn).on_hover_text(tip).clicked() {
+                            if ui.add(btn).on_hover_text(self.lang.tool_tip(idx)).clicked() {
                                 self.tool = tool;
                             }
                             ui.add_space(4.0);
@@ -356,7 +377,7 @@ impl IcoCraftApp {
                         .min_size(Vec2::splat(34.0))
                         .fill(if self.show_catalog { pal.tint_soft } else { Color32::TRANSPARENT })
                         .corner_radius(CornerRadius::same(17));
-                        if ui.add(cat_btn).on_hover_text("Catálogo Gratuito (Open-Source)").clicked() {
+                        if ui.add(cat_btn).on_hover_text(self.lang.tool_tip(4)).clicked() {
                             self.show_catalog = !self.show_catalog;
                         }
                     });
@@ -370,9 +391,9 @@ impl IcoCraftApp {
                 .show(ctx, |ui| {
                     pal.glass_frame(20, 14).show(ui, |ui| {
                         ui.set_width(215.0);
-                        ui.label(RichText::new("CATÁLOGO GRATUITO · MIT").size(10.5).strong().color(pal.ink_dim));
+                        ui.label(RichText::new(self.lang.free_catalog_title()).size(10.5).strong().color(pal.ink_dim));
                         ui.add_space(6.0);
-                        ui.add(egui::TextEdit::singleline(&mut self.catalog_query).hint_text("Buscar ícone..."));
+                        ui.add(egui::TextEdit::singleline(&mut self.catalog_query).hint_text(self.lang.search_hint()));
                         ui.add_space(8.0);
 
                         for item in search_catalog(&self.catalog_query) {
@@ -390,7 +411,7 @@ impl IcoCraftApp {
                                         format!("load_{}", item.name),
                                         Command::ReplaceDocument { doc },
                                     );
-                                    self.toast = Some(format!("Carregado '{}' ({})", item.name, item.library));
+                                    self.toast = Some(self.lang.loaded_toast(&item.name, &item.library));
                                 }
                             });
                             ui.add_space(4.0);
@@ -405,7 +426,7 @@ impl IcoCraftApp {
             .show(ctx, |ui| {
                 pal.glass_frame(20, 16).show(ui, |ui| {
                     ui.set_width(228.0);
-                    ui.label(RichText::new("TRAÇO & GEOMETRIA").size(10.5).strong().color(pal.ink_dim));
+                    ui.label(RichText::new(self.lang.stroke_geometry()).size(10.5).strong().color(pal.ink_dim));
                     ui.add_space(8.0);
 
                     if let Some(sel_id) = self.selected_layer_id.clone() {
@@ -414,14 +435,14 @@ impl IcoCraftApp {
                             let mut changed = false;
 
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new("Espessura").size(12.0).color(pal.ink_muted));
+                                ui.label(RichText::new(self.lang.thickness()).size(12.0).color(pal.ink_muted));
                                 changed |= ui
                                     .add(egui::Slider::new(&mut style.stroke_width, 0.5..=4.0).suffix("px"))
                                     .changed();
                             });
 
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new("Pontas").size(12.0).color(pal.ink_muted));
+                                ui.label(RichText::new(self.lang.caps()).size(12.0).color(pal.ink_muted));
                                 for (cap, lbl) in [(StrokeCap::Round, "Round"), (StrokeCap::Butt, "Butt"), (StrokeCap::Square, "Sq")] {
                                     if ui.selectable_label(style.cap == cap, lbl).clicked() {
                                         style.cap = cap;
@@ -432,7 +453,7 @@ impl IcoCraftApp {
 
                             if style.fill.is_some() {
                                 ui.horizontal(|ui| {
-                                    ui.label(RichText::new("Opacidade").size(12.0).color(pal.ink_muted));
+                                    ui.label(RichText::new(self.lang.opacity()).size(12.0).color(pal.ink_muted));
                                     changed |= ui.add(egui::Slider::new(&mut style.fill_opacity, 0.0..=1.0)).changed();
                                 });
                             }
@@ -446,7 +467,7 @@ impl IcoCraftApp {
                             }
                         }
                     } else {
-                        ui.label(RichText::new("Selecione uma camada").size(12.0).color(pal.ink_dim));
+                        ui.label(RichText::new(self.lang.select_layer_hint()).size(12.0).color(pal.ink_dim));
                     }
 
                     ui.add_space(10.0);
@@ -454,7 +475,7 @@ impl IcoCraftApp {
                     ui.add_space(8.0);
 
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new("GRADE & KEYLINES").size(10.5).strong().color(pal.ink_dim));
+                        ui.label(RichText::new(self.lang.grid_keylines()).size(10.5).strong().color(pal.ink_dim));
                         ui.checkbox(&mut self.runtime.engine.doc.show_keylines, "Keylines");
                     });
 
@@ -463,7 +484,7 @@ impl IcoCraftApp {
                     ui.add_space(8.0);
 
                     ui.label(
-                        RichText::new(format!("CAMADAS ({})", self.runtime.engine.doc.layers.len()))
+                        RichText::new(format!("{} ({})", self.lang.layers_label(), self.runtime.engine.doc.layers.len()))
                             .size(10.5)
                             .strong()
                             .color(pal.ink_dim),
@@ -486,7 +507,7 @@ impl IcoCraftApp {
                                 self.selected_layer_id = Some(layer.id.clone());
                             }
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                if ui.small_button("×").on_hover_text("Remover camada").clicked() {
+                                if ui.small_button("×").on_hover_text(self.lang.remove_layer_tip()).clicked() {
                                     self.runtime.engine.execute(
                                         "manual",
                                         format!("remove_{}", layer.name),
@@ -494,7 +515,7 @@ impl IcoCraftApp {
                                     );
                                 }
                                 let eye = if layer.visible { "◉" } else { "○" };
-                                if ui.small_button(eye).on_hover_text("Visibilidade").clicked() {
+                                if ui.small_button(eye).on_hover_text(self.lang.visibility_tip()).clicked() {
                                     self.runtime.engine.execute(
                                         "manual",
                                         "toggle_visibility",
@@ -525,14 +546,14 @@ impl IcoCraftApp {
             .show(ctx, |ui| {
                 pal.glass_frame(20, 16).show(ui, |ui| {
                     ui.set_width(226.0);
-                    ui.label(RichText::new("ASSINATURAS · MCP (SEM API)").size(10.5).strong().color(pal.ink_dim));
+                    ui.label(RichText::new(self.lang.subs_title()).size(10.5).strong().color(pal.ink_dim));
                     ui.add_space(8.0);
 
                     for (name, status, active) in [
-                        ("Antigravity", "Ativo", true),
-                        ("Claude Code", "Parear", false),
-                        ("OpenAI / Codex", "Parear", false),
-                        ("Gemini / Local", "Opcional", false),
+                        ("Antigravity", self.lang.status_active(), true),
+                        ("Claude Code", self.lang.status_pair(), false),
+                        ("OpenAI / Codex", self.lang.status_pair(), false),
+                        ("Gemini / Local", self.lang.status_optional(), false),
                     ] {
                         ui.horizontal(|ui| {
                             let dot = if active { Color32::from_rgb(52, 211, 153) } else { pal.ink_dim };
@@ -552,20 +573,20 @@ impl IcoCraftApp {
                     ui.add_space(10.0);
                     ui.separator();
                     ui.add_space(8.0);
-                    ui.label(RichText::new("ACESSO AUTORIZADO").size(10.5).strong().color(pal.ink_dim));
-                    ui.checkbox(&mut self.agent_perm_read, "Ler Projeto");
-                    ui.checkbox(&mut self.agent_perm_edit, "Editar Canvas 2D");
-                    ui.checkbox(&mut self.agent_perm_export, "Exportar Arquivos");
+                    ui.label(RichText::new(self.lang.authorized_access()).size(10.5).strong().color(pal.ink_dim));
+                    ui.checkbox(&mut self.agent_perm_read, self.lang.perm_read());
+                    ui.checkbox(&mut self.agent_perm_edit, self.lang.perm_edit());
+                    ui.checkbox(&mut self.agent_perm_export, self.lang.perm_export());
 
                     ui.add_space(10.0);
-                    let copy_btn = egui::Button::new(RichText::new("Copiar mcp.json").size(12.0).color(pal.tint))
+                    let copy_btn = egui::Button::new(RichText::new(self.lang.copy_mcp_json()).size(12.0).color(pal.tint))
                         .min_size(Vec2::new(220.0, 30.0))
                         .fill(pal.tint_soft)
-                        .stroke(Stroke::new(1.0, pal.tint_rim))
+                        .stroke(Stroke::new(1.0_f32, pal.tint_rim))
                         .corner_radius(CornerRadius::same(10));
                     if ui.add(copy_btn).clicked() {
                         ctx.copy_text(sample_mcp_config_json());
-                        self.toast = Some("mcp.json copiado para a área de transferência".into());
+                        self.toast = Some(self.lang.copied_mcp_toast().into());
                     }
                 });
             });
@@ -576,7 +597,7 @@ impl IcoCraftApp {
             .show(ctx, |ui| {
                 pal.glass_frame(20, 16).show(ui, |ui| {
                     ui.set_width(240.0);
-                    ui.label(RichText::new("ATIVIDADE MCP · AO VIVO").size(10.5).strong().color(pal.ink_dim));
+                    ui.label(RichText::new(self.lang.mcp_activity_title()).size(10.5).strong().color(pal.ink_dim));
                     ui.add_space(8.0);
 
                     for log in self.runtime.logs.iter().rev().take(6).rev() {
@@ -591,7 +612,7 @@ impl IcoCraftApp {
 
                     if ui
                         .add(
-                            egui::Button::new(RichText::new("✦ Testar Agente: Gerar Spark").size(11.5).color(pal.ink))
+                            egui::Button::new(RichText::new(self.lang.test_agent_spark()).size(11.5).color(pal.ink))
                                 .min_size(Vec2::new(234.0, 28.0)),
                         )
                         .clicked()
@@ -601,10 +622,10 @@ impl IcoCraftApp {
                     }
 
                     ui.add_space(6.0);
-                    let handoff = egui::Button::new(RichText::new("Assumir no Manual →").size(12.0).color(pal.tint))
+                    let handoff = egui::Button::new(RichText::new(self.lang.take_over_manual()).size(12.0).color(pal.tint))
                         .min_size(Vec2::new(234.0, 30.0))
                         .fill(pal.tint_soft)
-                        .stroke(Stroke::new(1.0, pal.tint_rim))
+                        .stroke(Stroke::new(1.0_f32, pal.tint_rim))
                         .corner_radius(CornerRadius::same(10));
                     if ui.add(handoff).clicked() {
                         self.mode = AppMode::Manual;

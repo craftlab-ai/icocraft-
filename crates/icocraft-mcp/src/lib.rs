@@ -32,12 +32,12 @@ impl McpRuntime {
         json!([
             {
                 "name": "get_document",
-                "description": "Retorna o documento vetorial 2D atual em JSON limpo.",
+                "description": "Returns the current 2D vector icon document as clean JSON.",
                 "inputSchema": { "type": "object", "properties": {} }
             },
             {
                 "name": "create_artboard",
-                "description": "Cria um novo artboard 2D limpo (16, 20, 24, 32, 48 ou 64).",
+                "description": "Creates a new clean 2D artboard (16, 20, 24, 32, 48, or 64).",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -49,7 +49,7 @@ impl McpRuntime {
             },
             {
                 "name": "add_shape",
-                "description": "Adiciona uma forma 2D (rect, circle, line, polyline) ao ícone atual.",
+                "description": "Adds a 2D shape (rect, circle, line, polyline) to the current icon.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -65,7 +65,7 @@ impl McpRuntime {
             },
             {
                 "name": "search_reference_icons",
-                "description": "Busca ícones gratuitos open-source (Lucide/Phosphor/Tabler) como referência de estilo e geometria.",
+                "description": "Searches free open-source icons (Lucide/Phosphor/Tabler) as style and geometry references.",
                 "inputSchema": {
                     "type": "object",
                     "properties": { "query": { "type": "string", "default": "" } }
@@ -73,7 +73,7 @@ impl McpRuntime {
             },
             {
                 "name": "load_reference_icon",
-                "description": "Carrega um ícone gratuito do catálogo diretamente no artboard.",
+                "description": "Loads a free catalog icon directly onto the artboard.",
                 "inputSchema": {
                     "type": "object",
                     "properties": { "id": { "type": "string" } },
@@ -82,12 +82,12 @@ impl McpRuntime {
             },
             {
                 "name": "run_linter",
-                "description": "Executa o Icon Linter 2D (grade, bounds, nós duplicados, nitidez 16px).",
+                "description": "Runs the 2D Icon Linter (grid alignment, bounds, duplicate nodes, 16px sharpness).",
                 "inputSchema": { "type": "object", "properties": {} }
             },
             {
                 "name": "export_icon",
-                "description": "Exporta o ícone atual como SVG limpo ou componente React TSX.",
+                "description": "Exports the current icon as clean SVG or React TSX component.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -98,7 +98,7 @@ impl McpRuntime {
             },
             {
                 "name": "undo",
-                "description": "Desfaz a última ação no histórico compartilhado.",
+                "description": "Undoes the last action in the shared history.",
                 "inputSchema": { "type": "object", "properties": {} }
             }
         ])

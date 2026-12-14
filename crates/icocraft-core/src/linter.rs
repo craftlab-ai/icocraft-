@@ -39,7 +39,7 @@ pub fn run_linter(doc: &IconDocument) -> LintReport {
             layer_id: None,
             code: "EMPTY_ARTBOARD".into(),
             severity: LintSeverity::Warning,
-            message: "O artboard ainda não possui camadas vetoriais.".into(),
+            message: "Artboard has no vector layers yet.".into(),
         });
     }
 
@@ -53,7 +53,7 @@ pub fn run_linter(doc: &IconDocument) -> LintReport {
                 code: "THIN_STROKE_16PX".into(),
                 severity: LintSeverity::Warning,
                 message: format!(
-                    "Camada '{}': traço ({:.2}px) pode perder nitidez em 16px.",
+                    "Layer '{}': stroke ({:.2}px) may lose sharpness at 16px.",
                     layer.name, layer.style.stroke_width
                 ),
             });
@@ -66,7 +66,7 @@ pub fn run_linter(doc: &IconDocument) -> LintReport {
                         layer_id: Some(layer.id.clone()),
                         code: "OFF_GRID".into(),
                         severity: LintSeverity::Warning,
-                        message: format!("Camada '{}' fora da grade de {}px.", layer.name, doc.snap_step),
+                        message: format!("Layer '{}' is off the {}px grid.", layer.name, doc.snap_step),
                     });
                 }
                 if *x < 0.0 || *y < 0.0 || *x + *w > max || *y + *h > max {
@@ -74,7 +74,7 @@ pub fn run_linter(doc: &IconDocument) -> LintReport {
                         layer_id: Some(layer.id.clone()),
                         code: "OUT_OF_BOUNDS".into(),
                         severity: LintSeverity::Error,
-                        message: format!("Camada '{}' ultrapassa o artboard {}x{}.", layer.name, doc.size, doc.size),
+                        message: format!("Layer '{}' overflows the {}x{} artboard.", layer.name, doc.size, doc.size),
                     });
                 }
             }
@@ -84,7 +84,7 @@ pub fn run_linter(doc: &IconDocument) -> LintReport {
                         layer_id: Some(layer.id.clone()),
                         code: "OUT_OF_BOUNDS".into(),
                         severity: LintSeverity::Error,
-                        message: format!("Círculo '{}' ultrapassa o artboard.", layer.name),
+                        message: format!("Circle '{}' overflows the artboard.", layer.name),
                     });
                 }
             }
@@ -94,7 +94,7 @@ pub fn run_linter(doc: &IconDocument) -> LintReport {
                         layer_id: Some(layer.id.clone()),
                         code: "ZERO_LENGTH_LINE".into(),
                         severity: LintSeverity::Error,
-                        message: format!("Linha '{}' possui comprimento zero.", layer.name),
+                        message: format!("Line '{}' has zero length.", layer.name),
                     });
                 }
             }
@@ -105,7 +105,7 @@ pub fn run_linter(doc: &IconDocument) -> LintReport {
                             layer_id: Some(layer.id.clone()),
                             code: "DUPLICATE_NODE".into(),
                             severity: LintSeverity::Warning,
-                            message: format!("Camada '{}' contém nós duplicados.", layer.name),
+                            message: format!("Layer '{}' contains duplicate consecutive nodes.", layer.name),
                         });
                         break;
                     }
