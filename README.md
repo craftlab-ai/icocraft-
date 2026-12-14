@@ -24,3 +24,6 @@ cargo run -p icocraft-mcp
 # Rodar todos os testes unitários do motor e MCP
 cargo test
 ```
+
+## Regras de Desenvolvimento e Correção de Bugs (IA & Humanos)
+Para evitar commits grandes e instabilidades, todas as correções devem ser feitas em **pedaços pequenos e atômicos**. Consulte [AGENTS.md](./AGENTS.md) e [CONTRIBUTING.md](./CONTRIBUTING.md) antes de alterar o código.
