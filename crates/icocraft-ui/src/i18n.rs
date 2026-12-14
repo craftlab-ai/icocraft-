@@ -270,4 +270,67 @@ impl Language {
             Self::PtBr => format!("Carregado '{name}' ({lib})"),
         }
     }
+
+    pub fn gallery_tab(self) -> &'static str {
+        match self {
+            Self::En => "▶ Gallery",
+            Self::PtBr => "▶ Galeria",
+        }
+    }
+
+    pub fn gallery_stage_title(self) -> &'static str {
+        match self {
+            Self::En => "✦ SHOWCASE STAGE · PACK RECORDING",
+            Self::PtBr => "✦ PALCO VITRINE · GRAVAÇÃO DE PACKS",
+        }
+    }
+
+    pub fn gallery_rec(self) -> &'static str {
+        match self {
+            Self::En => "● Record",
+            Self::PtBr => "● Gravar",
+        }
+    }
+
+    pub fn gallery_stop_rec(self) -> &'static str {
+        match self {
+            Self::En => "■ Recording",
+            Self::PtBr => "■ Gravando",
+        }
+    }
+
+    pub fn gallery_carousel(self) -> &'static str {
+        match self {
+            Self::En => "Carousel",
+            Self::PtBr => "Carrossel",
+        }
+    }
+
+    pub fn gallery_grid(self) -> &'static str {
+        match self {
+            Self::En => "Live Grid",
+            Self::PtBr => "Grade Viva",
+        }
+    }
+
+    pub fn gallery_edit_manual(self) -> &'static str {
+        match self {
+            Self::En => "Edit in Manual",
+            Self::PtBr => "Editar no Manual",
+        }
+    }
+
+    pub fn gallery_export_pack(self) -> &'static str {
+        match self {
+            Self::En => "Export Pack PNGs",
+            Self::PtBr => "Exportar PNGs",
+        }
+    }
+
+    pub fn gallery_exported_toast(self, count: usize) -> String {
+        match self {
+            Self::En => format!("Exported {count} showcase PNGs to exports/gallery_showcase/"),
+            Self::PtBr => format!("Exportados {count} PNGs em exports/gallery_showcase/"),
+        }
+    }
 }

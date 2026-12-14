@@ -1,9 +1,11 @@
 mod canvas;
+mod gallery;
 mod i18n;
 mod theme;
 
 use canvas::{draw_interactive_artboard, render_icon_in_rect, ActiveTool};
 use eframe::egui::{self, Align2, Color32, CornerRadius, Pos2, RichText, Stroke, Vec2};
+use gallery::{render_gallery_view, GalleryState};
 use i18n::Language;
 use icocraft_core::catalog::search_catalog;
 use icocraft_core::commands::Command;
@@ -20,6 +22,7 @@ use theme::{AccentTint, GlassPalette, GlassSurface};
 enum AppMode {
     Manual,
     AgentMcp,
+    Gallery,
 }
 
 struct IcoCraftApp {
@@ -33,6 +36,7 @@ struct IcoCraftApp {
     selected_layer_id: Option<String>,
     drag_start: Option<Point2D>,
     runtime: McpRuntime,
+    gallery: GalleryState,
     toast: Option<String>,
     agent_perm_read: bool,
     agent_perm_edit: bool,
@@ -59,6 +63,7 @@ impl Default for IcoCraftApp {
             selected_layer_id,
             drag_start: None,
             runtime,
+            gallery: GalleryState::default(),
             toast: None,
             agent_perm_read: true,
             agent_perm_edit: true,
@@ -134,46 +139,49 @@ impl eframe::App for IcoCraftApp {
                     Color32::from_rgba_unmultiplied(pal.tint.r(), pal.tint.g(), pal.tint.b(), 14),
                 );
 
-                // CENTER HERO ARTBOARD
-                ui.vertical_centered(|ui| {
-                    ui.add_space((full_rect.height() - 470.0).max(76.0) * 0.5);
-                    let status_text = match self.mode {
-                        AppMode::Manual => format!(
-                            "{}×{} px  ·  Keylines {}  ·  Snap {}px",
-                            self.runtime.engine.doc.size,
-                            self.runtime.engine.doc.size,
-                            if self.runtime.engine.doc.show_keylines { "ON" } else { "OFF" },
-                            self.runtime.engine.doc.snap_step
-                        ),
-                        AppMode::AgentMcp => format!(
-                            "{}×{} px  ·  ● Antigravity via icocraft-mcp",
-                            self.runtime.engine.doc.size, self.runtime.engine.doc.size
-                        ),
-                    };
-                    ui.label(RichText::new(status_text).size(11.5).color(pal.ink_dim));
-                    ui.add_space(10.0);
+                // CENTER HERO ARTBOARD (hidden when in Gallery Showcase Mode)
+                if self.mode != AppMode::Gallery {
+                    ui.vertical_centered(|ui| {
+                        ui.add_space((full_rect.height() - 470.0).max(76.0) * 0.5);
+                        let status_text = match self.mode {
+                            AppMode::Manual => format!(
+                                "{}×{} px  ·  Keylines {}  ·  Snap {}px",
+                                self.runtime.engine.doc.size,
+                                self.runtime.engine.doc.size,
+                                if self.runtime.engine.doc.show_keylines { "ON" } else { "OFF" },
+                                self.runtime.engine.doc.snap_step
+                            ),
+                            AppMode::AgentMcp => format!(
+                                "{}×{} px  ·  ● Antigravity via icocraft-mcp",
+                                self.runtime.engine.doc.size, self.runtime.engine.doc.size
+                            ),
+                            AppMode::Gallery => String::new(),
+                        };
+                        ui.label(RichText::new(status_text).size(11.5).color(pal.ink_dim));
+                        ui.add_space(10.0);
 
-                    let active_tool = if self.mode == AppMode::Manual {
-                        self.tool
-                    } else {
-                        ActiveTool::Select
-                    };
-                    let accent_rgba = self.accent_rgba();
-                    if let Some(new_layer) = draw_interactive_artboard(
-                        ui,
-                        &self.runtime.engine.doc,
-                        pal,
-                        active_tool,
-                        self.selected_layer_id.as_deref(),
-                        &mut self.drag_start,
-                        accent_rgba,
-                    ) {
-                        let id = new_layer.id.clone();
-                        let name = new_layer.name.clone();
-                        self.runtime.engine.execute("manual", format!("add_{name}"), Command::AddLayer { layer: new_layer });
-                        self.selected_layer_id = Some(id);
-                    }
-                });
+                        let active_tool = if self.mode == AppMode::Manual {
+                            self.tool
+                        } else {
+                            ActiveTool::Select
+                        };
+                        let accent_rgba = self.accent_rgba();
+                        if let Some(new_layer) = draw_interactive_artboard(
+                            ui,
+                            &self.runtime.engine.doc,
+                            pal,
+                            active_tool,
+                            self.selected_layer_id.as_deref(),
+                            &mut self.drag_start,
+                            accent_rgba,
+                        ) {
+                            let id = new_layer.id.clone();
+                            let name = new_layer.name.clone();
+                            self.runtime.engine.execute("manual", format!("add_{name}"), Command::AddLayer { layer: new_layer });
+                            self.selected_layer_id = Some(id);
+                        }
+                    });
+                }
             });
 
         // FLOATING TOP CAPSULE BAR (Zero heavy full-width box!)
@@ -224,6 +232,19 @@ impl eframe::App for IcoCraftApp {
                         .corner_radius(CornerRadius::same(16));
                         if ui.add(agent_btn).clicked() {
                             self.mode = AppMode::AgentMcp;
+                        }
+
+                        let gallery_active = self.mode == AppMode::Gallery;
+                        let gallery_btn = egui::Button::new(
+                            RichText::new(self.lang.gallery_tab())
+                                .size(12.5)
+                                .color(if gallery_active { pal.tint } else { pal.ink_muted }),
+                        )
+                        .fill(if gallery_active { pal.tint_soft } else { Color32::TRANSPARENT })
+                        .stroke(if gallery_active { Stroke::new(1.0_f32, pal.tint_rim) } else { Stroke::NONE })
+                        .corner_radius(CornerRadius::same(16));
+                        if ui.add(gallery_btn).clicked() {
+                            self.mode = AppMode::Gallery;
                         }
                     });
                 });
@@ -295,43 +316,54 @@ impl eframe::App for IcoCraftApp {
         match self.mode {
             AppMode::Manual => self.render_manual_panels(ctx, pal),
             AppMode::AgentMcp => self.render_agent_panels(ctx, pal),
+            AppMode::Gallery => {
+                let dt = ctx.input(|i| i.unstable_dt).min(0.1);
+                self.gallery.tick(ctx, dt);
+                if let Some(doc) = render_gallery_view(ctx, &mut self.gallery, pal, self.lang, &mut self.toast) {
+                    self.selected_layer_id = doc.layers.last().map(|l| l.id.clone());
+                    self.runtime.engine.execute("gallery", "open_in_manual", Command::ReplaceDocument { doc });
+                    self.mode = AppMode::Manual;
+                }
+            }
         }
 
-        // BOTTOM FLOATING MULTI-SCALE PREVIEW + ICON LINTER CAPSULE
-        let report = run_linter(&self.runtime.engine.doc);
-        egui::Area::new(egui::Id::new("bottom_preview"))
-            .anchor(Align2::CENTER_BOTTOM, Vec2::new(0.0, -18.0))
-            .show(ctx, |ui| {
-                pal.glass_frame(22, 8).show(ui, |ui| {
-                    ui.horizontal(|ui| {
-                        for sz in [16.0_f32, 24.0, 32.0] {
-                            let (r, _) = ui.allocate_exact_size(Vec2::splat(sz), egui::Sense::hover());
-                            render_icon_in_rect(ui.painter(), r, &self.runtime.engine.doc, pal.ink, None, pal.tint);
-                            ui.label(RichText::new(format!("{}", sz as u32)).size(10.5).color(pal.ink_dim));
-                            ui.add_space(6.0);
-                        }
-                        ui.label(RichText::new("|").color(pal.hairline));
-                        ui.add_space(4.0);
-                        if report.passed {
-                            ui.label(
-                                RichText::new(self.lang.pixel_perfect(report.issues.len()))
-                                    .size(11.5)
-                                    .color(Color32::from_rgb(52, 211, 153)),
-                            );
-                        } else {
-                            ui.label(
-                                RichText::new(self.lang.linter_issues(report.issues.len()))
-                                    .size(11.5)
-                                    .color(pal.tint),
-                            );
-                        }
-                        if let Some(msg) = &self.toast {
-                            ui.label(RichText::new("·").color(pal.ink_dim));
-                            ui.label(RichText::new(msg).size(11.0).color(pal.tint));
-                        }
+        // BOTTOM FLOATING MULTI-SCALE PREVIEW + ICON LINTER CAPSULE (Manual & Agent modes)
+        if self.mode != AppMode::Gallery {
+            let report = run_linter(&self.runtime.engine.doc);
+            egui::Area::new(egui::Id::new("bottom_preview"))
+                .anchor(Align2::CENTER_BOTTOM, Vec2::new(0.0, -18.0))
+                .show(ctx, |ui| {
+                    pal.glass_frame(22, 8).show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            for sz in [16.0_f32, 24.0, 32.0] {
+                                let (r, _) = ui.allocate_exact_size(Vec2::splat(sz), egui::Sense::hover());
+                                render_icon_in_rect(ui.painter(), r, &self.runtime.engine.doc, pal.ink, None, pal.tint);
+                                ui.label(RichText::new(format!("{}", sz as u32)).size(10.5).color(pal.ink_dim));
+                                ui.add_space(6.0);
+                            }
+                            ui.label(RichText::new("|").color(pal.hairline));
+                            ui.add_space(4.0);
+                            if report.passed {
+                                ui.label(
+                                    RichText::new(self.lang.pixel_perfect(report.issues.len()))
+                                        .size(11.5)
+                                        .color(Color32::from_rgb(52, 211, 153)),
+                                );
+                            } else {
+                                ui.label(
+                                    RichText::new(self.lang.linter_issues(report.issues.len()))
+                                        .size(11.5)
+                                        .color(pal.tint),
+                                );
+                            }
+                            if let Some(msg) = &self.toast {
+                                ui.label(RichText::new("·").color(pal.ink_dim));
+                                ui.label(RichText::new(msg).size(11.0).color(pal.tint));
+                            }
+                        });
                     });
                 });
-            });
+        }
     }
 }
 
