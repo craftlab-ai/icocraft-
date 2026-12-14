@@ -111,6 +111,16 @@ pub fn run_linter(doc: &IconDocument) -> LintReport {
                     }
                 }
             }
+            Shape::Path { d } => {
+                if d.trim().is_empty() {
+                    issues.push(LintIssue {
+                        layer_id: Some(layer.id.clone()),
+                        code: "EMPTY_PATH".into(),
+                        severity: LintSeverity::Error,
+                        message: format!("Path layer '{}' has empty path data.", layer.name),
+                    });
+                }
+            }
         }
     }
 

@@ -85,6 +85,9 @@ pub enum Shape {
         points: Vec<Point2D>,
         closed: bool,
     },
+    Path {
+        d: String,
+    },
 }
 
 impl Shape {
@@ -110,6 +113,7 @@ impl Shape {
                     p.y += dy;
                 }
             }
+            Self::Path { .. } => {}
         }
     }
 }

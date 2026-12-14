@@ -80,6 +80,7 @@ pub fn render_icon_in_rect(
                     }
                 }
             }
+            Shape::Path { .. } => {}
         }
     }
 }

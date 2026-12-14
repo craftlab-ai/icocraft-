@@ -71,6 +71,9 @@ pub fn to_svg(doc: &IconDocument) -> String {
                     out.push_str(&format!("  <path d=\"{d}\" {common} />\n"));
                 }
             }
+            Shape::Path { d } => {
+                out.push_str(&format!("  <path d=\"{d}\" {common} />\n"));
+            }
         }
     }
 
@@ -127,6 +130,10 @@ pub fn to_png_bytes(doc: &IconDocument, pixel_size: u32) -> Result<Vec<u8>, Expo
                         pb.close();
                     }
                 }
+            }
+            Shape::Path { .. } => {
+                // Full Bezier path rasterization scheduled for v0.5 kurbo/tiny-skia integration
+                continue;
             }
         }
         let Some(path) = pb.finish() else {
