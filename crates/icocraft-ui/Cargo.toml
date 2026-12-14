@@ -1,0 +1,15 @@
+[package]
+name = "icocraft-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "icocraft"
+path = "src/main.rs"
+
+[dependencies]
+icocraft-core = { path = "../icocraft-core" }
+icocraft-mcp = { path = "../icocraft-mcp" }
+eframe.workspace = true
+serde_json.workspace = true

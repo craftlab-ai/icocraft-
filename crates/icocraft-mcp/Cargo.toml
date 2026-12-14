@@ -1,0 +1,14 @@
+[package]
+name = "icocraft-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "icocraft-mcp"
+path = "src/main.rs"
+
+[dependencies]
+icocraft-core = { path = "../icocraft-core" }
+serde.workspace = true
+serde_json.workspace = true

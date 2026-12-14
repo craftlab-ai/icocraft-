@@ -1,0 +1,10 @@
+[package]
+name = "icocraft-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+tiny-skia.workspace = true
+thiserror.workspace = true
